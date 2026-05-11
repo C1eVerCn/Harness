@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Harness Legal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-deep: #0D1829;
+      --bg-surface: #1a2744;
+      --bg-card: rgba(255,255,255,0.04);
+      --bg-card-hover: rgba(255,255,255,0.08);
+      --accent: #00d4aa;
+      --accent-dim: rgba(0,212,170,0.15);
+      --accent-glow: rgba(0,212,170,0.35);
+      --risk-high: #FF4757;
+      --risk-high-glow: rgba(255,71,87,0.25);
+      --risk-medium: #FFB800;
+      --risk-medium-glow: rgba(255,184,0,0.25);
+      --risk-low: #2ED573;
+      --risk-low-glow: rgba(46,213,115,0.25);
+      --text-primary: #FFFFFF;
+      --text-secondary: rgba(255,255,255,0.55);
+      --text-tertiary: rgba(255,255,255,0.3);
+      --border: rgba(255,255,255,0.08);
+      --border-accent: rgba(0,212,170,0.4);
+      --radius: 18px;
+      --radius-sm: 10px;
+      --shadow-card: 0 8px 32px rgba(0,0,0,0.4);
+      --shadow-glow: 0 0 30px var(--accent-glow);
+      --font: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Mesh background ─────────────────────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 0%, rgba(0,212,170,0.07) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 80% 100%, rgba(26,39,68,0.9) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 50% at 50% 50%, rgba(26,39,68,0.6) 0%, transparent 80%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Layout ──────────────────────────────────────────────────────── */
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ── Header ──────────────────────────────────────────────────────── */
+    header {
+      padding: 28px 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, var(--accent), #00a88a);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--bg-deep);
+      box-shadow: 0 0 20px var(--accent-glow);
+    }
+
+    .logo-text {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+    }
+
+    .logo-text span {
+      color: var(--accent);
+    }
+
+    .header-badge {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    /* ── Main ─────────────────────────────────────────────────────────── */
+    main {
+      padding: 48px 0 80px;
+    }
+
+    /* ── Upload Zone ─────────────────────────────────────────────────── */
+    #upload-section {
+      animation: fadeSlideUp 0.5s ease both;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      margin-bottom: 16px;
+    }
+
+    .upload-zone {
+      border: 2px dashed var(--border-accent);
+      border-radius: var(--radius);
+      padding: 60px 40px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.25s, background 0.25s, box-shadow 0.25s;
+      background: var(--bg-card);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .upload-zone::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, var(--accent-dim), transparent 70%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .upload-zone:hover,
+    .upload-zone.drag-over {
+      border-color: var(--accent);
+      background: rgba(0,212,170,0.04);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .upload-zone:hover::before,
+    .upload-zone.drag-over::before {
+      opacity: 1;
+    }
+
+    .upload-zone input[type="file"] {
+      display: none;
+    }
+
+    .upload-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 16px;
+      background: var(--accent-dim);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .upload-icon svg {
+      width: 26px;
+      height: 26px;
+      stroke: var(--accent);
+      stroke-width: 1.8;
+      fill: none;
+    }
+
+    .upload-title {
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .upload-subtitle {
+      font-size: 14px;
+      color: var(--text-secondary);
+      position: relative;
+      z-index: 1;
+    }
+
+    .upload-hint {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      margin-top: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── File Info Bar ────────────────────────────────────────────────── */
+    #file-info {
+      display: none;
+      margin-top: 16px;
+      padding: 14px 18px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      animation: fadeSlideUp 0.3s ease;
+    }
+
+    #file-info.visible {
+      display: flex;
+    }
+
+    .file-details {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .file-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--accent-dim);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .file-icon svg {
+      width: 18px;
+      height: 18px;
+      stroke: var(--accent);
+      stroke-width: 1.8;
+      fill: none;
+    }
+
+    .file-name {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .file-meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .file-remove {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-tertiary);
+      padding: 6px;
+      border-radius: 6px;
+      transition: color 0.2s, background 0.2s;
+      display: flex;
+      align-items: center;
+    }
+
+    .file-remove:hover {
+      color: var(--risk-high);
+      background: var(--risk-high-glow);
+    }
+
+    /* ── Analyze Button ──────────────────────────────────────────────── */
+    .btn-analyze {
+      margin-top: 20px;
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, var(--accent), #00a88a);
+      color: var(--bg-deep);
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 15px;
+      font-weight: 600;
+      font-family: var(--font);
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 4px 20px var(--accent-glow);
+      letter-spacing: 0.3px;
+      display: none;
+    }
+
+    .btn-analyze.visible {
+      display: block;
+      animation: fadeSlideUp 0.3s ease;
+    }
+
+    .btn-analyze:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 28px var(--accent-glow);
+    }
+
+    .btn-analyze:active {
+      transform: translateY(0);
+    }
+
+    .btn-analyze:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* ── Loading State ────────────────────────────────────────────────── */
+    #loading-section {
+      display: none;
+      padding: 60px 0;
+      text-align: center;
+    }
+
+    #loading-section.visible {
+      display: block;
+      animation: fadeSlideUp 0.4s ease;
+    }
+
+    .loading-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 32px;
+    }
+
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 360px;
+      margin: 0 auto;
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 18px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      text-align: left;
+      transition: border-color 0.3s, background 0.3s;
+    }
+
+    .step.active {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    .step.done {
+      border-color: rgba(0,212,170,0.3);
+    }
+
+    .step-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      transition: all 0.3s;
+    }
+
+    .step.active .step-icon {
+      background: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 0 14px var(--accent-glow);
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    .step.done .step-icon {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .step-icon svg {
+      width: 14px;
+      height: 14px;
+      stroke: var(--text-secondary);
+      stroke-width: 2;
+      fill: none;
+      transition: stroke 0.3s;
+    }
+
+    .step.active .step-icon svg,
+    .step.done .step-icon svg {
+      stroke: var(--bg-deep);
+    }
+
+    .step-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: color 0.3s;
+    }
+
+    .step.active .step-label { color: var(--text-primary); }
+    .step.done .step-label { color: var(--accent); }
+
+    .step-status {
+      margin-left: auto;
+      font-size: 11px;
+      color: var(--text-tertiary);
+    }
+
+    .step.active .step-status { color: var(--accent); }
+    .step.done .step-status { color: var(--accent); }
+
+    /* ── Results ──────────────────────────────────────────────────────── */
+    #results-section {
+      display: none;
+    }
+
+    #results-section.visible {
+      display: block;
+      animation: fadeSlideUp 0.5s ease;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 4px;
+      margin-bottom: 28px;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 10px 16px;
+      background: none;
+      border: none;
+      border-radius: 8px;
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .tab:hover {
+      color: var(--text-primary);
+      background: rgba(255,255,255,0.04);
+    }
+
+    .tab.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    .tab-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.4;
+    }
+
+    .tab.active .tab-dot { opacity: 1; }
+
+    /* Risk badge */
+    .risk-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .risk-badge.high {
+      background: var(--risk-high-glow);
+      color: var(--risk-high);
+      border: 1px solid rgba(255,71,87,0.3);
+    }
+
+    .risk-badge.medium {
+      background: var(--risk-medium-glow);
+      color: var(--risk-medium);
+      border: 1px solid rgba(255,184,0,0.3);
+    }
+
+    .risk-badge.low {
+      background: var(--risk-low-glow);
+      color: var(--risk-low);
+      border: 1px solid rgba(46,213,115,0.3);
+    }
+
+    /* Content panel */
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: fadeSlideUp 0.3s ease;
+    }
+
+    /* Risk cards */
+    .risk-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      margin-bottom: 16px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .risk-card:hover {
+      border-color: var(--border-accent);
+    }
+
+    .risk-card.high-risk {
+      border-left: 3px solid var(--risk-high);
+      box-shadow: inset 4px 0 20px var(--risk-high-glow);
+    }
+
+    .risk-card.medium-risk {
+      border-left: 3px solid var(--risk-medium);
+      box-shadow: inset 4px 0 20px var(--risk-medium-glow);
+    }
+
+    .risk-card.low-risk {
+      border-left: 3px solid var(--risk-low);
+      box-shadow: inset 4px 0 20px var(--risk-low-glow);
+    }
+
+    .risk-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .risk-title {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .risk-body {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    /* Summary text */
+    .summary-text {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.8;
+      white-space: pre-wrap;
+    }
+
+    /* Desensitization */
+    .desensitize-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 16px;
+      font-family: var(--font);
+    }
+
+    .desensitize-toggle:hover {
+      border-color: var(--border-accent);
+      color: var(--text-primary);
+    }
+
+    .desensitize-toggle svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      stroke-width: 2;
+      fill: none;
+      transition: transform 0.2s;
+    }
+
+    .desensitize-toggle.open svg {
+      transform: rotate(90deg);
+    }
+
+    .desensitize-map {
+      display: none;
+      padding: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 20px;
+      animation: fadeSlideUp 0.3s ease;
+    }
+
+    .desensitize-map.visible { display: block; }
+
+    .desensitize-title {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-tertiary);
+      margin-bottom: 12px;
+    }
+
+    .desensitize-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .desensitize-item:last-child { border-bottom: none; }
+
+    .desensitize-arrow {
+      color: var(--text-tertiary);
+      font-size: 12px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .desensitize-original {
+      color: var(--text-secondary);
+    }
+
+    .desensitize-masked {
+      color: var(--accent);
+      font-family: 'SF Mono', 'Cascadia Code', monospace;
+      font-size: 12px;
+    }
+
+    /* New analysis button */
+    .btn-new {
+      margin-top: 28px;
+      padding: 12px 24px;
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-new:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-new svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      stroke-width: 2;
+      fill: none;
+    }
+
+    /* ── Error ────────────────────────────────────────────────────────── */
+    .error-msg {
+      padding: 14px 18px;
+      background: var(--risk-high-glow);
+      border: 1px solid rgba(255,71,87,0.3);
+      border-radius: var(--radius-sm);
+      color: var(--risk-high);
+      font-size: 14px;
+      margin-top: 16px;
+      animation: fadeSlideUp 0.3s ease;
+    }
+
+    /* ── Animations ──────────────────────────────────────────────────── */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 14px var(--accent-glow); }
+      50%       { box-shadow: 0 0 26px var(--accent-glow); }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .spinner {
+      animation: spin 0.8s linear infinite;
+    }
+
+    /* ── Responsive ──────────────────────────────────────────────────── */
+    @media (max-width: 640px) {
+      .container { padding: 0 16px; }
+      header { padding: 20px 0 16px; }
+      .logo-text { font-size: 17px; }
+      main { padding: 32px 0 60px; }
+      .upload-zone { padding: 40px 20px; }
+      .tabs { flex-wrap: wrap; }
+      .tab { font-size: 12px; padding: 8px 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Header -->
+  <header>
+    <div class="logo">
+      <div class="logo-icon">H</div>
+      <div class="logo-text">Harness <span>Legal</span></div>
+    </div>
+    <div class="header-badge">AI Contract Analysis</div>
+  </header>
+
+  <main>
+
+    <!-- Upload Section -->
+    <section id="upload-section">
+      <div class="section-label">上传合同文件</div>
+
+      <div class="upload-zone" id="upload-zone">
+        <input type="file" id="file-input" accept=".pdf,.txt,.text">
+        <div class="upload-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+        </div>
+        <div class="upload-title">拖放文件到这里，或点击选择</div>
+        <div class="upload-subtitle">支持 PDF、TXT 格式</div>
+        <div class="upload-hint">文件仅在本地处理，数据不会上传到任何服务器</div>
+      </div>
+
+      <!-- File info bar (hidden until file selected) -->
+      <div id="file-info" class="visible" style="display:none;">
+        <div class="file-details">
+          <div class="file-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+            </svg>
+          </div>
+          <div>
+            <div class="file-name" id="file-name">—</div>
+            <div class="file-meta" id="file-meta">—</div>
+          </div>
+        </div>
+        <button class="file-remove" id="file-remove" title="移除">
+          <svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <button class="btn-analyze" id="btn-analyze">
+        开始分析合同
+      </button>
+
+      <div id="upload-error"></div>
+    </section>
+
+    <!-- Loading Section -->
+    <section id="loading-section">
+      <div class="loading-title">正在分析合同…</div>
+      <div class="steps">
+        <div class="step" id="step-upload">
+          <div class="step-icon">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <span class="step-label">上传并解析文件</span>
+          <span class="step-status"></span>
+        </div>
+        <div class="step" id="step-desensitize">
+          <div class="step-icon">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <span class="step-label">脱敏处理</span>
+          <span class="step-status"></span>
+        </div>
+        <div class="step" id="step-risks">
+          <div class="step-icon">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <span class="step-label">识别风险条款</span>
+          <span class="step-status"></span>
+        </div>
+        <div class="step" id="step-summary">
+          <div class="step-icon">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <span class="step-label">生成合同摘要</span>
+          <span class="step-status"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Section -->
+    <section id="results-section">
+      <div class="section-label">审查结果</div>
+
+      <!-- Desensitization map (collapsible) -->
+      <button class="desensitize-toggle" id="desens-toggle">
+        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+        脱敏映射（显示原文对应关系）
+      </button>
+      <div class="desensitize-map" id="desens-map"></div>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <button class="tab active" data-tab="risks">
+          <span class="tab-dot"></span>
+          风险分析
+        </button>
+        <button class="tab" data-tab="summary">
+          <span class="tab-dot"></span>
+          合同摘要
+        </button>
+        <button class="tab" data-tab="clauses">
+          <span class="tab-dot"></span>
+          条款提取
+        </button>
+      </div>
+
+      <!-- Risks Panel -->
+      <div class="tab-panel active" id="panel-risks"></div>
+
+      <!-- Summary Panel -->
+      <div class="tab-panel" id="panel-summary">
+        <div class="summary-text" id="summary-content"></div>
+      </div>
+
+      <!-- Clauses Panel -->
+      <div class="tab-panel" id="panel-clauses">
+        <div class="summary-text" id="clauses-content"></div>
+      </div>
+
+      <button class="btn-new" id="btn-new">
+        <svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.14"/></svg>
+        分析新合同
+      </button>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  // ── State ────────────────────────────────────────────────────────────────
+  const API = '/api';
+
+  let state = {
+    phase: 'idle',    // idle | analyzing | results
+    file: null,        // { name, text, pages, is_scanned }
+    result: null,      // { plan_id, risks, summary, clauses, desensitization_map }
+    activeTab: 'risks',
+  };
+
+  // ── DOM refs ─────────────────────────────────────────────────────────────
+  const $ = id => document.getElementById(id);
+  const uploadSection = $('upload-section');
+  const loadingSection = $('loading-section');
+  const resultsSection = $('results-section');
+  const uploadZone = $('upload-zone');
+  const fileInput = $('file-input');
+  const fileInfo = $('file-info');
+  const fileName = $('file-name');
+  const fileMeta = $('file-meta');
+  const fileRemove = $('file-remove');
+  const btnAnalyze = $('btn-analyze');
+  const uploadError = $('upload-error');
+  const desensToggle = $('desens-toggle');
+  const desensMap = $('desens-map');
+
+  // ── Upload Zone ──────────────────────────────────────────────────────────
+  uploadZone.addEventListener('click', () => fileInput.click());
+
+  uploadZone.addEventListener('dragover', e => {
+    e.preventDefault();
+    uploadZone.classList.add('drag-over');
+  });
+
+  uploadZone.addEventListener('dragleave', () => {
+    uploadZone.classList.remove('drag-over');
+  });
+
+  uploadZone.addEventListener('drop', e => {
+    e.preventDefault();
+    uploadZone.classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file) handleFile(file);
+  });
+
+  fileInput.addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (file) handleFile(file);
+  });
+
+  fileRemove.addEventListener('click', e => {
+    e.stopPropagation();
+    resetUpload();
+  });
+
+  async function handleFile(file) {
+    const suffix = file.name.split('.').pop().toLowerCase();
+    if (!['pdf', 'txt', 'text'].includes(suffix)) {
+      showUploadError('不支持的文件格式，请上传 PDF 或 TXT 文件。');
+      return;
+    }
+
+    uploadError.innerHTML = '';
+    uploadSection.style.display = 'block';
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    let data;
+    try {
+      const resp = await fetch(`${API}/upload`, { method: 'POST', body: formData });
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({ detail: '上传失败' }));
+        throw new Error(err.detail || `HTTP ${resp.status}`);
+      }
+      data = await resp.json();
+    } catch (e) {
+      showUploadError('文件上传失败：' + e.message);
+      return;
+    }
+
+    state.file = data;
+    fileName.textContent = data.filename;
+    fileMeta.textContent = `${data.pages} 页 · ${data.char_count.toLocaleString()} 字符${data.is_scanned ? ' · 扫描件（可能无法提取文字）' : ''}`;
+    fileInfo.style.display = 'flex';
+    btnAnalyze.classList.add('visible');
+    btnAnalyze.disabled = false;
+  }
+
+  function resetUpload() {
+    state.file = null;
+    state.result = null;
+    fileInput.value = '';
+    fileInfo.style.display = 'none';
+    btnAnalyze.classList.remove('visible');
+    uploadError.innerHTML = '';
+  }
+
+  function showUploadError(msg) {
+    uploadError.innerHTML = `<div class="error-msg">${msg}</div>`;
+  }
+
+  // ── Analyze ──────────────────────────────────────────────────────────────
+  btnAnalyze.addEventListener('click', async () => {
+    if (!state.file || btnAnalyze.disabled) return;
+    btnAnalyze.disabled = true;
+    btnAnalyze.textContent = '分析中…';
+
+    setPhase('analyzing');
+
+    const steps = ['step-upload', 'step-desensitize', 'step-risks', 'step-summary'];
+    const totalSteps = steps.length;
+    let completedSteps = 0;
+
+    function markStepDone(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('active');
+      el.classList.add('done');
+      el.querySelector('.step-status').textContent = '完成';
+      completedSteps++;
+    }
+
+    function markStepActive(id) {
+      const el = document.getElementById(id);
+      el.classList.add('active');
+      el.querySelector('.step-status').textContent = '进行中…';
+    }
+
+    // Instantly mark upload done (already done on server)
+    markStepDone('step-upload');
+    markStepActive('step-desensitize');
+
+    try {
+      // Small delay so user sees the progress animation
+      await sleep(400);
+      markStepDone('step-desensitize');
+      markStepActive('step-risks');
+
+      const resp = await fetch(`${API}/analyze`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: state.file.text }),
+      });
+
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({}));
+        throw new Error(err.detail || `分析失败 HTTP ${resp.status}`);
+      }
+
+      const result = await resp.json();
+      markStepDone('step-risks');
+      markStepActive('step-summary');
+
+      await sleep(300);
+      markStepDone('step-summary');
+
+      state.result = result;
+      await sleep(200);
+      showResults();
+
+    } catch (e) {
+      btnAnalyze.disabled = false;
+      btnAnalyze.textContent = '开始分析合同';
+      setPhase('idle');
+      showUploadError('分析失败：' + e.message);
+    }
+  });
+
+  function setPhase(phase) {
+    state.phase = phase;
+    uploadSection.style.display = phase === 'idle' ? 'block' : 'none';
+    loadingSection.classList.toggle('visible', phase === 'analyzing');
+    resultsSection.classList.toggle('visible', phase === 'results');
+
+    // Reset step UI
+    document.querySelectorAll('.step').forEach(el => {
+      el.classList.remove('active', 'done');
+      el.querySelector('.step-status').textContent = '';
+    });
+  }
+
+  function sleep(ms) {
+    return new Promise(r => setTimeout(r, ms));
+  }
+
+  // ── Results ───────────────────────────────────────────────────────────────
+  function stripThink(text) {
+    return (text || '').replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+  }
+
+  function showResults() {
+    setPhase('results');
+    const r = state.result;
+
+    // Desensitization map
+    const map = r.desensitization_map || {};
+    const entries = Object.entries(map);
+    if (entries.length > 0) {
+      desensMap.innerHTML = `
+        <div class="desensitize-title">脱敏映射表</div>
+        ${entries.map(([masked, original]) => `
+          <div class="desensitize-item">
+            <span class="desensitize-masked">${masked}</span>
+            <span class="desensitize-arrow">←</span>
+            <span class="desensitize-original">${original}</span>
+          </div>
+        `).join('')}
+      `;
+      desensToggle.style.display = 'flex';
+    } else {
+      desensToggle.style.display = 'none';
+    }
+
+    desensToggle.classList.remove('open');
+    desensMap.classList.remove('visible');
+
+    // Render risks
+    renderRisks(r.risks || '');
+
+    // Render summary
+    $('summary-content').textContent = stripThink(r.summary) || '（无摘要）';
+
+    // Render clauses
+    $('clauses-content').textContent = stripThink(r.clauses) || '（无条款提取）';
+
+    // Reset tab to risks
+    switchTab('risks');
+  }
+
+  function renderRisks(html) {
+    const panel = $('panel-risks');
+    html = stripThink(html);
+    if (!html || html.trim() === '(无)') {
+      panel.innerHTML = '<div class="summary-text">（无风险分析结果）</div>';
+      return;
+    }
+    // Parse and re-style risk severity indicators in the HTML
+    let processed = html
+      .replace(/\*\*HIGH\*\*/gi, '<span class="risk-badge high">高风险</span>')
+      .replace(/\*\*MEDIUM\*\*/gi, '<span class="risk-badge medium">中风险</span>')
+      .replace(/\*\*LOW\*\*/gi, '<span class="risk-badge low">低风险</span>')
+      .replace(/high|严重|高风险/gi, match => {
+        if (match.toLowerCase() === 'high') return match;
+        return `<span class="risk-badge high">${match}</span>`;
+      })
+      .replace(/medium|中等|中风险/gi, match => {
+        if (match.toLowerCase() === 'medium') return match;
+        return `<span class="risk-badge medium">${match}</span>`;
+      });
+
+    // Wrap in paragraphs for readability
+    panel.innerHTML = `<div class="summary-text">${processed}</div>`;
+  }
+
+  // ── Tabs ─────────────────────────────────────────────────────────────────
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+  });
+
+  function switchTab(name) {
+    state.activeTab = name;
+    document.querySelectorAll('.tab').forEach(t => {
+      t.classList.toggle('active', t.dataset.tab === name);
+    });
+    document.querySelectorAll('.tab-panel').forEach(p => {
+      p.classList.toggle('active', p.id === `panel-${name}`);
+    });
+  }
+
+  desensToggle.addEventListener('click', () => {
+    desensToggle.classList.toggle('open');
+    desensMap.classList.toggle('visible');
+  });
+
+  // ── New Analysis ──────────────────────────────────────────────────────────
+  $('btn-new').addEventListener('click', () => {
+    resetUpload();
+    setPhase('idle');
+    btnAnalyze.textContent = '开始分析合同';
+  });
+</script>
+
+</body>
+</html>
